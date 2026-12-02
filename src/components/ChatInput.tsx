@@ -1,20 +1,21 @@
 import { useRef, useState } from 'react'
-import type { Sender } from '../types/message'
+import { useChatStore } from '../stores/chatStore'
 import SenderToggle from './SenderToggle'
 
 type ChatInputProps = {
-  sender: Sender
-  onToggleSender: () => void
-  onSend: (text: string) => void
+  disabled: boolean
 }
 
 const MAX_TEXTAREA_HEIGHT = 144
 
-export default function ChatInput({ sender, onToggleSender, onSend }: ChatInputProps) {
+export default function ChatInput({ disabled }: ChatInputProps) {
   const [text, setText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const sender = useChatStore((state) => state.sender)
+  const toggleSender = useChatStore((state) => state.toggleSender)
+  const addMessage = useChatStore((state) => state.addMessage)
 
-  const canSend = text.trim() !== ''
+  const canSend = !disabled && text.trim() !== ''
 
   function adjustTextareaHeight() {
     const textarea = textareaRef.current
@@ -34,7 +35,7 @@ export default function ChatInput({ sender, onToggleSender, onSend }: ChatInputP
 
   function handleSend() {
     if (!canSend) return
-    onSend(text)
+    addMessage(text)
     resetTextarea()
   }
 
@@ -52,12 +53,17 @@ export default function ChatInput({ sender, onToggleSender, onSend }: ChatInputP
       <div
         className={`rounded-lg border-2 bg-white p-4 shadow-md transition-colors duration-200 ${
           isUser ? 'border-stone-200' : 'border-purple-500'
-        }`}
+        } ${disabled ? 'opacity-50' : ''}`}
       >
         <div className="flex items-end gap-3">
-          <SenderToggle sender={sender} onToggle={onToggleSender} />
+          <SenderToggle
+            sender={sender}
+            onToggle={toggleSender}
+            disabled={disabled}
+          />
           <textarea
             ref={textareaRef}
+            disabled={disabled}
             value={text}
             onChange={(event) => {
               setText(event.target.value)
