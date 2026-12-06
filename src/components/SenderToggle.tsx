@@ -50,13 +50,14 @@ export default function SenderToggle({
       type="button"
       onClick={onToggle}
       disabled={disabled}
-      className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 transition-colors disabled:cursor-not-allowed ${isUser
+      className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${isUser
           ? 'text-stone-700 hover:bg-stone-100'
           : 'text-purple-700 hover:bg-purple-50'
         }`}
       aria-label={isUser ? 'Enviar como usuário' : 'Enviar como robô'}
     >
       {isUser ? <UserIcon /> : <RobotIcon />}
+      <span>{isUser ? 'Usuário' : 'Robô'}</span>
     </button>
   )
 }
